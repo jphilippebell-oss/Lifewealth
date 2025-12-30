@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>LifeWealth Idle — Sandbox Ultimate V1.1</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg1:#0a0e14;--bg2:#121a2a;
+  --card:rgba(255,255,255,.08);
+  --card2:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.12);
+  --txt:#e8edf5;--mut:#b7c3d6;
+  --g:rgba(46,213,115,.25);
+  --o:rgba(255,165,0,.25);
+  --r:rgba(255,71,87,.25);
+  --b1:#2f6fed;--b2:#6e3df2;
+  --warn1:#f39c12;--warn2:#e74c3c;
+  --ok1:#2ecc71;--ok2:#1abc9c;
+}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:
+    radial-gradient(1200px 700px at 20% 10%, #2a3a7a 0%, transparent 50%),
+    radial-gradient(1200px 700px at 80% 15%, #4b2d72 0%, transparent 55%),
+    linear-gradient(135deg,var(--bg1),var(--bg2));
+  color:var(--txt);
+  min-height:100vh;
+  padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
+}
+.wrap{max-width:1100px;margin:0 auto;display:grid;gap:12px}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);
+  backdrop-filter: blur(10px);
+}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand h1{font-size:15px;letter-spacing:.2px}
+.brand .sub{font-size:12px;color:var(--mut)}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{
+  font-size:12px;color:var(--mut);
+  padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.18)
+}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:980px){.grid{grid-template-columns:440px 1fr}}
+.card{
+  padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);
+  backdrop-filter: blur(10px);
+}
+.card h2{font-size:14px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(0,0,0,.18)}
+.kpi .lab{font-size:12px;color:var(--mut)}
+.kpi .val{font-size:16px;font-weight:900;margin-top:4px}
+.kpi .mini{margin-top:6px;font-size:12px;color:var(--mut)}
+.risk{margin-top:8px;border-radius:12px;padding:8px;text-align:center;font-size:12px;border:1px solid var(--line)}
+.risk.g{background:var(--g)} .risk.o{background:var(--o)} .risk.r{background:var(--r)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  border:none;border-radius:14px;padding:12px;font-weight:900;
+  background:linear-gradient(135deg,var(--b1),var(--b2));
+  color:white;cursor:pointer;flex:1;min-width:140px;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+.btn:active{transform:scale(.98)}
+.btn2{
+  border:1px solid var(--line);border-radius:14px;padding:12px;font-weight:900;
+  background:rgba(0,0,0,.22);color:var(--txt);cursor:pointer;flex:1;min-width:140px
+}
+.btnWarn{background:linear-gradient(135deg,var(--warn1),var(--warn2))}
+.btnOk{background:linear-gradient(135deg,var(--ok1),var(--ok2))}
+.hr{height:1px;background:var(--line);margin:10px 0}
+.small{font-size:12px;color:var(--mut);line-height:1.35}
+.chartbox{padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.18)}
+canvas{width:100%;height:230px;display:block;background:rgba(0,0,0,.22);border-radius:12px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.leg{
+  padding:7px 10px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(0,0,0,.18);color:var(--mut);font-size:12px;cursor:pointer;user-select:none
+}
+.leg.on{background:rgba(255,255,255,.12);color:var(--txt)}
+.split{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:980px){.split{grid-template-columns:1fr 1fr}}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{
+  border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(0,0,0,.18);
+  display:flex;justify-content:space-between;align-items:center;gap:10px
+}
+.item .l{display:flex;flex-direction:column;gap:2px}
+.item .t{font-weight:900;font-size:13px}
+.item .s{font-size:12px;color:var(--mut)}
+.item .r{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.item .n{font-weight:900}
+.pos{color:#2ecc71}
+.neg{color:#ff4757}
+.log{
+  max-height:260px;overflow:auto;padding:10px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(0,0,0,.28);font-size:12px;color:var(--mut)
+}
+.log div{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.badgeRow{display:flex;gap:8px;flex-wrap:wrap}
+.badge{
+  padding:6px 10px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(0,0,0,.18);font-size:12px;color:var(--mut)
+}
+.badge.on{background:rgba(255,255,255,.12);color:var(--txt)}
+.modal{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;
+  align-items:center;justify-content:center;padding:14px
+}
+.modal .box{
+  width:100%;max-width:560px;background:linear-gradient(135deg,#1a2340,#2b1f3a);
+  border:1px solid var(--line);border-radius:18px;padding:14px
+}
+.box h3{font-size:14px;margin-bottom:10px}
+.box label{font-size:12px;color:var(--mut)}
+select,input{
+  width:100%;margin-top:6px;margin-bottom:10px;
+  padding:12px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(0,0,0,.25);color:var(--txt);outline:none
+}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pctrow{display:flex;gap:8px;flex-wrap:wrap}
+.pct{
+  flex:1;min-width:90px;padding:10px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(0,0,0,.2);color:var(--txt);cursor:pointer;font-weight:900
+}
+.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#d7e2ff}
+.footerHint{font-size:11px;color:rgba(183,195,214,.8)}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <h1>💰 LifeWealth Idle <span class="kbd">SANDBOX ULTIMATE V1.1</span></h1>
+      <div class="sub">Jeu fictif. Paramètres internes. Objectifs, achievements, multi-actifs, multi-propriétés.</div>
+    </div>
+    <div class="pillrow">
+      <div class="pill" id="pillTime">⏱️ 1x</div>
+      <div class="pill" id="pillMonth">M1</div>
+      <div class="pill" id="pillMode">Mode: Normal</div>
+      <div class="pill" id="pillState">OK</div>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Dashboard</h2>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="lab">Cash</div>
+          <div class="val" id="kCash">$0</div>
+          <div class="mini" id="kFlow">+0/mois net</div>
+        </div>
+        <div class="kpi">
+          <div class="lab">Portefeuille</div>
+          <div class="val" id="kPort">$0</div>
+          <div class="mini" id="kPortMini">Exposition</div>
+        </div>
+        <div class="kpi">
+          <div class="lab">Immobilier</div>
+          <div class="val" id="kRE">$0</div>
+          <div class="mini" id="kREmini">0 propriétés</div>
+        </div>
+        <div class="kpi">
+          <div class="lab">Dette</div>
+          <div class="val" id="kDebt">$0</div>
+          <div class="mini" id="kDebtMini">Intérêts 0/mois</div>
+        </div>
+        <div class="kpi" style="grid-column:1/-1">
+          <div class="lab">Valeur nette</div>
+          <div class="val" id="kNW">$0</div>
+          <div class="risk" id="kRisk">OK</div>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="row">
+        <button class="btn btnOk" id="btnPlay">▶️ Play</button>
+        <button class="btn2" id="btnPause">⏸️ Pause</button>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button class="btn2" id="btn1x">1x</button>
+        <button class="btn2" id="btn2x">2x</button>
+        <button class="btn2" id="btn5x">5x</button>
+        <button class="btn2" id="btn10x">10x</button>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="btnMonth">⏩ Mois +1</button>
+        <button class="btn btnWarn" id="btnEvent">🎲 Événement</button>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button class="btn2" id="btnTrade">💱 Acheter/Vendre</button>
+        <button class="btn2" id="btnProperty">🏠 Propriétés</button>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button class="btn2" id="btnDebt">🏦 Dette</button>
+        <button class="btn2" id="btnGoals">🏁 Objectifs</button>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button class="btn2" id="btnSettings">⚙️ Paramètres</button>
+        <button class="btn2" id="btnHelp">ℹ️ Règles</button>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button class="btn2" id="btnSave">💾 Sauver</button>
+        <button class="btn2" id="btnReset">🧨 Reset</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="badgeRow" id="achRow"></div>
+      <div class="hr"></div>
+      <div class="small" id="lockHint"></div>
+      <div class="footerHint">Astuce: SELL rembourse automatiquement (CARD → LOAN → LINE). LTV au-dessus de la limite = achats bloqués.</div>
+    </div>
+
+    <div class="card">
+      <h2>Marché (multi-courbes)</h2>
+      <div class="chartbox">
+        <canvas id="chart"></canvas>
+      </div>
+
+      <div class="legend" id="legend"></div>
+
+      <div class="hr"></div>
+
+      <div class="split">
+        <div>
+          <h2 style="margin-bottom:10px">Positions</h2>
+          <div class="list" id="posList"></div>
+
+          <div class="hr"></div>
+
+          <h2 style="margin-bottom:10px">Propriétés</h2>
+          <div class="list" id="propList"></div>
+        </div>
+        <div>
+          <h2 style="margin-bottom:10px">Historique</h2>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="mTrade">
+  <div class="box">
+    <h3>💱 Acheter / Vendre</h3>
+
+    <label>Actif</label>
+    <select id="tSym"></select>
+
+    <label>Action</label>
+    <select id="tSide">
+      <option value="BUY">Acheter</option>
+      <option value="SELL">Vendre</option>
+    </select>
+
+    <label>Montant (CAD)</label>
+    <input id="tAmt" type="number" placeholder="ex: 5000" />
+
+    <div class="pctrow">
+      <button class="pct" data-pct="0.25">25%</button>
+      <button class="pct" data-pct="0.50">50%</button>
+      <button class="pct" data-pct="0.75">75%</button>
+      <button class="pct" data-pct="1.00">MAX</button>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="row">
+      <button class="btn btnOk" id="tOk">OK</button>
+      <button class="btn2" id="tX">Fermer</button>
+    </div>
+
+    <div class="small" id="tHint"></div>
+  </div>
+</div>
+
+<div class="modal" id="mProperty">
+  <div class="box">
+    <h3>🏠 Propriétés</h3>
+
+    <label>Action</label>
+    <select id="pAct">
+      <option value="BUY">Acheter une propriété</option>
+      <option value="RENOV">Rénovation (valeur + loyer)</option>
+      <option value="SELL">Vendre une propriété</option>
+    </select>
+
+    <label>ID propriété (pour RENOV/SELL)</label>
+    <input id="pId" type="number" placeholder="ex: 1" />
+
+    <label>Montant (CAD)</label>
+    <input id="pAmt" type="number" placeholder="ex: 50000" />
+
+    <div class="pctrow">
+      <button class="pct" data-ppct="0.25">25% cash</button>
+      <button class="pct" data-ppct="0.50">50% cash</button>
+      <button class="pct" data-ppct="1.00">MAX cash</button>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="row">
+      <button class="btn btnOk" id="pOk">OK</button>
+      <button class="btn2" id="pX">Fermer</button>
+    </div>
+
+    <div class="small" id="pHint"></div>
+  </div>
+</div>
+
+<div class="modal" id="mDebt">
+  <div class="box">
+    <h3>🏦 Dette</h3>
+
+    <label>Type</label>
+    <select id="dType">
+      <option value="LINE">Marge (LINE)</option>
+      <option value="LOAN">Prêt (LOAN)</option>
+      <option value="CARD">Carte (CARD)</option>
+    </select>
+
+    <label>Action</label>
+    <select id="dAct">
+      <option value="BORROW">Emprunter</option>
+      <option value="PAY">Rembourser</option>
+    </select>
+
+    <label>Montant (CAD)</label>
+    <input id="dAmt" type="number" placeholder="ex: 5000" />
+
+    <div class="pctrow">
+      <button class="pct" data-dpct="0.25">25% cash</button>
+      <button class="pct" data-dpct="0.50">50% cash</button>
+      <button class="pct" data-dpct="1.00">MAX cash</button>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="row">
+      <button class="btn btnOk" id="dOk">OK</button>
+      <button class="btn2" id="dX">Fermer</button>
+    </div>
+
+    <div class="small" id="dHint"></div>
+  </div>
+</div>
+
+<div class="modal" id="mGoals">
+  <div class="box">
+    <h3>🏁 Objectifs + Victoire/Défaite</h3>
+
+    <div class="small">
+      Objectifs par valeur nette (NW) + Achievements automatiques.<br>
+      Défaite si: Cash < 0 pendant <span class="kbd">N</span> mois consécutifs (configurable).
+    </div>
+
+    <div class="hr"></div>
+
+    <label>Seuils (NW) en CAD</label>
+    <div class="grid3">
+      <input id="g1" type="number" placeholder="1000000" />
+      <input id="g2" type="number" placeholder="5000000" />
+      <input id="g3" type="number" placeholder="10000000" />
+    </div>
+
+    <label>Défaite: mois cash négatif max</label>
+    <input id="gLoseN" type="number" placeholder="3" />
+
+    <div class="hr"></div>
+
+    <div class="row">
+      <button class="btn btnOk" id="gOk">Appliquer</button>
+      <button class="btn2" id="gX">Fermer</button>
+    </div>
+
+    <div class="small" id="gHint"></div>
+  </div>
+</div>
+
+<div class="modal" id="mSettings">
+  <div class="box">
+    <h3>⚙️ Paramètres (Sandbox)</h3>
+
+    <label>Cash initial</label>
+    <input id="sCash" type="number" placeholder="ex: 100000" />
+
+    <label>Revenu mensuel (idle)</label>
+    <input id="sIncome" type="number" placeholder="ex: 3000" />
+
+    <label>Dépenses mensuelles</label>
+    <input id="sSpend" type="number" placeholder="ex: 1800" />
+
+    <label>Limite dette sur actifs (LTV) ex: 0.65</label>
+    <input id="sLTV" type="number" step="0.01" placeholder="ex: 0.65" />
+
+    <label>Frais trading (ex: 0.001 = 0.10%)</label>
+    <input id="sFee" type="number" step="0.0001" placeholder="0.001" />
+
+    <label>Taux annuels (%) LINE / LOAN / CARD</label>
+    <div class="grid3">
+      <input id="sRateLine" type="number" placeholder="7" />
+      <input id="sRateLoan" type="number" placeholder="5" />
+      <input id="sRateCard" type="number" placeholder="19" />
+    </div>
+
+    <div class="hr"></div>
+
+    <label>Marchés (drift mensuel + vol mensuelle)</label>
+    <div class="small">Format: drift=0.008 = +0.8%/mois. vol=0.05 = volatilité.</div>
+    <div class="grid3">
+      <input id="sTech" type="text" placeholder="TECH 0.008 0.05" />
+      <input id="sSemi" type="text" placeholder="SEMI 0.010 0.06" />
+      <input id="sIndex" type="text" placeholder="INDEX 0.005 0.025" />
+    </div>
+    <div class="grid3">
+      <input id="sBtc" type="text" placeholder="BTC 0.010 0.08" />
+      <input id="sEth" type="text" placeholder="ETH 0.009 0.075" />
+      <input id="sBonds" type="text" placeholder="BONDS 0.002 0.006" />
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="row">
+      <button class="btn btnOk" id="sOk">Appliquer</button>
+      <button class="btn2" id="sX">Fermer</button>
+    </div>
+
+    <div class="small">Appliquer ne reset pas automatiquement. Reset pour repartir avec cash initial.</div>
+  </div>
+</div>
+
+<div class="modal" id="mHelp">
+  <div class="box">
+    <h3>ℹ️ Règles</h3>
+    <div class="small" style="line-height:1.5">
+      • Jeu fictif. Argent en CAD, actifs en index fictifs: TECH/SEMI/INDEX/BTC/ETH/BONDS.<br>
+      • Chaque mois: +revenu −dépenses −intérêts +loyers +staking (ETH).<br>
+      • SELL rembourse automatiquement dettes: CARD → LOAN → LINE. Le reste va au cash.<br>
+      • LTV = Dette / Actifs. Si LTV dépasse la limite: achats et emprunts bloqués.<br>
+      • Immobilier: BUY = mise de fonds, prix = mise×10, prêt sur le reste (LOAN).<br>
+      • RENOV augmente valeur et loyers. SELL encaisse (−5% frais) et rembourse LOAN.<br>
+      • Objectifs: 1M, 5M, 10M par défaut (modifiables).<br>
+      • Défaite: cash négatif N mois de suite (par défaut 3).<br>
+    </div>
+    <div class="hr"></div>
+    <div class="row">
+      <button class="btn2" id="hX">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* LifeWealth Sandbox Ultimate V1.1
+   - 100% fictif
+   - Safe-area iOS, micro haptics via vibration (si supporté)
+   - Buy/Sell par % (cash/headroom ou position)
+   - Multi-propriétés avec prêts séparés (LOAN pool) + affichage ID
+   - Chart multi-courbes (toggle légende)
+   - Objectifs + Achievements + Victory/Defeat rules
+   - Save/Load localStorage
+*/
+
+const LS_KEY = "lifewealth_sandbox_ultimate_v11";
+
+function byId(id){return document.getElementById(id);}
+function openM(id){byId(id).style.display="flex";}
+function closeM(id){byId(id).style.display="none";}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function fmt(n){
+  const sign = n<0 ? "-" : "";
+  n = Math.abs(n);
+  if(n>=1e9) return sign+(n/1e9).toFixed(2)+"B$";
+  if(n>=1e6) return sign+(n/1e6).toFixed(2)+"M$";
+  if(n>=1e3) return sign+(n/1e3).toFixed(1)+"K$";
+  return sign+n.toFixed(0)+"$";
+}
+function pct0(n){return (n*100).toFixed(0)+"%";}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function choice(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function haptic(ms=10){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+
+class Game{
+  constructor(){
+    this.syms=["TECH","SEMI","INDEX","BTC","ETH","BONDS"];
+    this.colors={
+      TECH:"#2ecc71",
+      SEMI:"#6e3df2",
+      INDEX:"#2f6fed",
+      BTC:"#f39c12",
+      ETH:"#9b59b6",
+      BONDS:"#95a5a6"
+    };
+    this.reset(true);
+  }
+
+  reset(first=false){
+    // time
+    this.month=1;
+    this.running=false;
+    this.speed=1;
+    this.tickMs=180;
+    this.acc=0;
+    this.last=0;
+
+    // params
+    this.params={
+      cash0:100000,
+      income:3000,
+      spend:1800,
+      ltvMax:0.65,
+      fee:0.001,               // 0.10%
+      rates:{ LINE:0.07, LOAN:0.05, CARD:0.19 },
+      driftVol:{
+        TECH:{mu:0.008, vol:0.050},
+        SEMI:{mu:0.010, vol:0.060},
+        INDEX:{mu:0.005, vol:0.025},
+        BTC:{mu:0.010, vol:0.080},
+        ETH:{mu:0.009, vol:0.075},
+        BONDS:{mu:0.002, vol:0.006}
+      },
+      stakingETH:0.03,         // annual
+      loseN:3,
+      goals:[1000000,5000000,10000000]
+    };
+
+    // economy
+    this.cash=this.params.cash0;
+    this.debt={ LINE:{bal:0}, LOAN:{bal:0}, CARD:{bal:0} };
+
+    // markets
+    this.mkt={};
+    for(const s of this.syms){
+      this.mkt[s]={ p:100, ...this.params.driftVol[s] };
+    }
+
+    // positions
+    this.pos={};
+    for(const s of this.syms) this.pos[s]={units:0, avg:0};
+
+    // real estate
+    this.props=[]; // {id,value,down,loan,rate,rent,vac,upkeep}
+    this.nextPropId=1;
+    this.reMarket={mu:0.004, vol:0.010};
+
+    // regimes
+    this.mode="Normal";
+    this.regime={drift:1, vol:1};
+
+    // chart
+    this.visible={};
+    for(const s of this.syms) this.visible[s]=(s==="TECH"||s==="INDEX"); // default two
+    this.hist={};
+    for(const s of this.syms) this.hist[s]=[this.mkt[s].p];
+
+    // goals, achievements
+    this.ach = {
+      FIRST_TRADE:false,
+      FIRST_PROP:false,
+      NW_100K:false,
+      NW_1M:false,
+      NW_5M:false,
+      DEBT_FREE:false,
+      PORT_100K:false
+    };
+    this.cashNegStreak=0;
+
+    // log
+    this.log=[];
+    if(first){
+      this.addLog("🎮 Sandbox Ultimate V1.1 démarré");
+      this.addLog("✅ Aucun lien avec la vraie vie. Tout est fictif.");
+    }
+
+    this.uiInit();
+    this.updateUI();
+    this.draw();
+  }
+
+  // ====== stats ======
+  portValue(){
+    let v=0;
+    for(const s of this.syms) v+=this.pos[s].units*this.mkt[s].p;
+    return v;
+  }
+  reValue(){
+    return this.props.reduce((a,p)=>a+p.value,0);
+  }
+  totalDebt(){
+    // property loans tracked inside props are included in LOAN pool
+    return this.debt.LINE.bal + this.debt.LOAN.bal + this.debt.CARD.bal;
+  }
+  totalAssets(){
+    return this.cash + this.portValue() + this.reValue();
+  }
+  netWorth(){
+    return this.totalAssets() - this.totalDebt();
+  }
+  ltv(){
+    return this.totalDebt()/Math.max(this.totalAssets(),1);
+  }
+  locked(){
+    return this.ltv() > this.params.ltvMax;
+  }
+  risk(){
+    const l=this.ltv();
+    if(l <= this.params.ltvMax*0.75) return {txt:"OK",cls:"g"};
+    if(l <= this.params.ltvMax) return {txt:"Attention",cls:"o"};
+    return {txt:"BLOQUÉ",cls:"r"};
+  }
+  monthlyInterest(){
+    const m=(r)=>r/12;
+    return this.debt.LINE.bal*m(this.params.rates.LINE)
+         + this.debt.LOAN.bal*m(this.params.rates.LOAN)
+         + this.debt.CARD.bal*m(this.params.rates.CARD);
+  }
+  monthlyRENet(){
+    let net=0;
+    for(const p of this.props){
+      const collected=p.rent*(1-p.vac);
+      net += (collected - p.upkeep - (p.loan*(p.rate/12)));
+    }
+    return net;
+  }
+  monthlyStaking(){
+    const ethVal=this.pos.ETH.units*this.mkt.ETH.p;
+    return ethVal*(this.params.stakingETH/12);
+  }
+  monthlyNetFlow(){
+    return this.params.income - this.params.spend - this.monthlyInterest() + this.monthlyRENet() + this.monthlyStaking();
+  }
+
+  // ====== simulation ======
+  stepTick(){
+    // micro movement only for visible series
+    for(const s of this.syms){
+      if(!this.visible[s]) continue;
+      const micro=(Math.random()-0.5)*0.08; // percent
+      this.mkt[s].p=Math.max(1, this.mkt[s].p*(1+micro/100));
+      this.pushHist(s,this.mkt[s].p);
+    }
+  }
+
+  advanceMonth(){
+    this.month++;
+
+    // cashflow
+    this.cash += this.params.income;
+    this.cash -= this.params.spend;
+
+    // debt interest accrual
+    const m=(r)=>r/12;
+    const iLine=this.debt.LINE.bal*m(this.params.rates.LINE);
+    const iLoan=this.debt.LOAN.bal*m(this.params.rates.LOAN);
+    const iCard=this.debt.CARD.bal*m(this.params.rates.CARD);
+    this.debt.LINE.bal += iLine;
+    this.debt.LOAN.bal += iLoan;
+    this.debt.CARD.bal += iCard;
+    this.cash -= (iLine+iLoan+iCard);
+
+    // markets monthly move (all)
+    for(const s of this.syms){
+      const a=this.mkt[s];
+      const mu=(a.mu||0)*this.regime.drift;
+      const vol=(a.vol||0)*this.regime.vol;
+      const shock=(Math.random()-0.5)*2;
+      const change=mu + shock*vol*0.5;
+      a.p=Math.max(1, a.p*(1+change));
+      this.pushHist(s,a.p);
+    }
+
+    // real estate market + operations
+    for(const p of this.props){
+      const g = this.reMarket.mu + (Math.random()-0.5)*this.reMarket.vol;
+      p.value=Math.max(1000, p.value*(1+g));
+      // rent/maintenance + mortgage already in monthlyRENet
+      const collected=p.rent*(1-p.vac);
+      this.cash += (collected - p.upkeep);
+      // property loan interest handled in monthlyRENet, but debt is pooled in LOAN already.
+      // To keep consistent: we already add loan interest into LOAN balance through iLoan above.
+      // Here we keep property loan as principal reference only.
+    }
+
+    // staking
+    const stake=this.monthlyStaking();
+    if(stake>0){
+      this.cash += stake;
+      this.addLog(`🪙 Staking ETH +${fmt(stake)}`);
+    }
+
+    // win/lose check
+    this.checkVictoryDefeat();
+
+    this.updateUI();
+    this.draw();
+    haptic(8);
+  }
+
+  pushHist(sym,price){
+    this.hist[sym].push(price);
+    if(this.hist[sym].length>320) this.hist[sym].shift();
+  }
+
+  // ====== actions ======
+  trade(sym, side, amount){
+    amount=Math.floor(+amount||0);
+    if(amount<=0){this.addLog("⛔ Montant invalide"); return;}
+    const price=this.mkt[sym].p;
+
+    if(side==="BUY"){
+      if(this.locked()){this.addLog("⛔ Achats bloqués: LTV trop haut"); return;}
+      const fee=amount*this.params.fee;
+      const total=amount+fee;
+
+      // pay cash then LINE if needed, but must respect LTV
+      const need=Math.max(0,total-this.cash);
+      const newCash=this.cash-(total-need);
+      const newLine=this.debt.LINE.bal+need;
+
+      // approximate post-trade assets/debt
+      const newUnits=amount/price;
+      const newPosValue=this.portValue()+amount;
+      const newAssets=newCash+newPosValue+this.reValue();
+      const newDebt=newLine+this.debt.LOAN.bal+this.debt.CARD.bal;
+      const newLtv=newDebt/Math.max(newAssets,1);
+      if(newLtv>this.params.ltvMax){this.addLog("⛔ Refusé: dépasserait la limite LTV"); return;}
+
+      // commit
+      this.cash=newCash;
+      this.debt.LINE.bal=newLine;
+
+      const p=this.pos[sym];
+      const prevVal=p.units*p.avg;
+      const newVal=prevVal+amount;
+      p.units += newUnits;
+      p.avg = p.units>0 ? (newVal/p.units) : 0;
+
+      this.ach.FIRST_TRADE=true;
+      this.addLog(`✅ Achat ${sym} ${fmt(amount)} (fee ${fmt(fee)})`);
+      haptic(12);
+    } else {
+      const p=this.pos[sym];
+      const maxNotional=p.units*price;
+      const sellNotional=Math.min(amount,maxNotional);
+      if(sellNotional<=0){this.addLog("⛔ Rien à vendre"); return;}
+
+      const units=sellNotional/price;
+      p.units -= units;
+      if(p.units<1e-9){p.units=0;p.avg=0;}
+
+      const fee=sellNotional*this.params.fee;
+      let proceeds=sellNotional-fee;
+
+      // repay debts automatically CARD -> LOAN -> LINE
+      proceeds=this.autoRepay(proceeds);
+      this.cash += proceeds;
+
+      const pnlPct=(p.avg>0)?(price/p.avg-1):0;
+      this.addLog(`✅ Vente ${sym} ${fmt(sellNotional)} (fee ${fmt(fee)}) PnL ~${Math.round(pnlPct*100)}%`);
+      haptic(10);
+    }
+
+    this.checkAchievements();
+    this.updateUI();
+  }
+
+  autoRepay(amount){
+    let left=amount;
+    const pay=(k)=>{
+      const b=this.debt[k].bal;
+      const x=Math.min(b,left);
+      this.debt[k].bal -= x;
+      left -= x;
+    };
+    pay("CARD"); pay("LOAN"); pay("LINE");
+    return left;
+  }
+
+  // BUY: price = down*10, loan = price-down (goes to LOAN), property has its own rate
+  property(action, id, amount){
+    amount=Math.floor(+amount||0);
+
+    if(action==="BUY"){
+      if(amount<=0){this.addLog("⛔ Montant invalide"); return;}
+      if(this.locked()){this.addLog("⛔ Achats bloqués: LTV trop haut"); return;}
+      if(amount>this.cash){this.addLog("⛔ Cash insuffisant"); return;}
+
+      const down=amount;
+      const price=down*10;
+      const loan=price-down;
+      const rate=this.params.rates.LOAN; // property loan uses LOAN rate (simple)
+
+      // LTV check after
+      const newCash=this.cash-down;
+      const newRE=this.reValue()+price;
+      const newAssets=newCash+this.portValue()+newRE;
+      const newDebt=this.totalDebt()+loan;
+      if(newDebt/Math.max(newAssets,1)>this.params.ltvMax){this.addLog("⛔ Refusé: dépasserait la limite LTV"); return;}
+
+      // commit
+      this.cash=newCash;
+      this.debt.LOAN.bal += loan;
+
+      const rent=price*0.006;           // 0.6% monthly gross
+      const vac=0.06;                   // 6%
+      const upkeep=price*0.0012;        // 0.12% monthly
+      const pid=this.nextPropId++;
+
+      this.props.push({id:pid,value:price,down,loan,rate,rent,vac,upkeep});
+      this.ach.FIRST_PROP=true;
+      this.addLog(`🏠 Achat propriété #${pid} ${fmt(price)} (mise ${fmt(down)}, prêt ${fmt(loan)})`);
+      haptic(14);
+    }
+
+    if(action==="RENOV"){
+      if(amount<=0){this.addLog("⛔ Montant invalide"); return;}
+      if(amount>this.cash){this.addLog("⛔ Cash insuffisant"); return;}
+      const p=this.props.find(x=>x.id===id);
+      if(!p){this.addLog("⛔ Propriété introuvable"); return;}
+
+      this.cash -= amount;
+      p.value += amount*2.5;
+      p.rent  += amount*0.012;
+      p.vac = Math.max(0.03, p.vac-0.005);
+      p.upkeep += amount*0.0002;
+
+      this.addLog(`🛠️ Rénovation #${p.id} ${fmt(amount)} (valeur +${fmt(amount*2.5)})`);
+      haptic(10);
+    }
+
+    if(action==="SELL"){
+      const p=this.props.find(x=>x.id===id);
+      if(!p){this.addLog("⛔ Propriété introuvable"); return;}
+
+      // net proceeds after selling costs
+      const net=p.value*0.95;
+
+      // repay its loan from proceeds first
+      let left=net;
+      const repay=Math.min(p.loan,left);
+      p.loan -= repay;
+      this.debt.LOAN.bal -= repay; // loan pool reduced
+      left -= repay;
+
+      // remaining proceeds repay other debts (rule) then cash
+      left=this.autoRepay(left);
+      this.cash += left;
+
+      // remove property
+      this.props=this.props.filter(x=>x.id!==id);
+      this.addLog(`🏠 Vente propriété #${id} net ${fmt(net)} (prêt remboursé ${fmt(repay)})`);
+      haptic(12);
+    }
+
+    this.checkAchievements();
+    this.updateUI();
+  }
+
+  debtAction(type, action, amount){
+    amount=Math.floor(+amount||0);
+    if(amount<=0){this.addLog("⛔ Montant invalide"); return;}
+
+    if(action==="BORROW"){
+      if(this.locked()){this.addLog("⛔ Emprunts bloqués: LTV trop haut"); return;}
+      const newDebt=this.totalDebt()+amount;
+      const newAssets=this.totalAssets()+amount; // cash increases too
+      if(newDebt/Math.max(newAssets,1)>this.params.ltvMax){this.addLog("⛔ Refusé: dépasserait la limite LTV"); return;}
+
+      this.debt[type].bal += amount;
+      this.cash += amount;
+      this.addLog(`🏦 Emprunt ${type} +${fmt(amount)}`);
+      haptic(10);
+    } else {
+      const payAmt=Math.min(amount,this.cash,this.debt[type].bal);
+      if(payAmt<=0){this.addLog("⛔ Rien à payer"); return;}
+      this.cash -= payAmt;
+      this.debt[type].bal -= payAmt;
+      this.addLog(`✅ Paiement ${type} -${fmt(payAmt)}`);
+      haptic(8);
+    }
+
+    this.checkAchievements();
+    this.updateUI();
+  }
+
+  // ====== events ======
+  randomEvent(){
+    const pool=[
+      {n:"Bull", f:()=>this.setMode("Bull",1.15,0.90,"📈 Bull market")},
+      {n:"Bear", f:()=>this.setMode("Bear",0.85,1.15,"📉 Bear market")},
+      {n:"Crash", f:()=>this.crash()},
+      {n:"Bonus", f:()=>this.bonus()},
+      {n:"Facture", f:()=>this.shockCost()},
+      {n:"Rally crypto", f:()=>this.cryptoRally()},
+      {n:"Calme", f:()=>this.setMode("Normal",1.00,1.00,"🧊 Normal")}
+    ];
+    const e=choice(pool);
+    e.f();
+    this.updateUI();
+    haptic(14);
+  }
+
+  setMode(name, drift, vol, msg){
+    this.mode=name;
+    this.regime={drift,vol};
+    this.addLog(msg || (`🎯 Mode: ${name}`));
+  }
+
+  crash(){
+    this.mode="Crash";
+    this.regime={drift:0.60,vol:1.60};
+    for(const s of this.syms){
+      const drop = (s==="BONDS") ? rnd(0.00,0.03) : rnd(0.15,0.35);
+      this.mkt[s].p=Math.max(1,this.mkt[s].p*(1-drop));
+      this.pushHist(s,this.mkt[s].p);
+    }
+    this.addLog("💥 CRASH marché");
+  }
+
+  bonus(){
+    const b=rnd(2000,15000);
+    this.cash+=b;
+    this.addLog(`🎁 Bonus +${fmt(b)}`);
+  }
+
+  shockCost(){
+    const c=rnd(800,12000);
+    this.cash-=c;
+    this.addLog(`🧾 Dépense -${fmt(c)}`);
+  }
+
+  cryptoRally(){
+    this.mode="Crypto Rally";
+    this.regime={drift:1.05,vol:1.10};
+    this.mkt.BTC.p*=1+rnd(0.10,0.25);
+    this.mkt.ETH.p*=1+rnd(0.08,0.22);
+    this.pushHist("BTC",this.mkt.BTC.p);
+    this.pushHist("ETH",this.mkt.ETH.p);
+    this.addLog("🪙 Rally crypto");
+  }
+
+  // ====== victory/defeat + achievements ======
+  checkVictoryDefeat(){
+    // defeat condition: cash negative for N consecutive months
+    if(this.cash < 0) this.cashNegStreak++;
+    else this.cashNegStreak=0;
+
+    if(this.cashNegStreak >= this.params.loseN){
+      this.running=false;
+      this.addLog(`🟥 DÉFAITE: cash négatif ${this.cashNegStreak} mois`);
+      haptic(30);
+    }
+
+    // victory: reach top goal
+    const nw=this.netWorth();
+    const top=Math.max(...this.params.goals);
+    if(nw >= top){
+      this.running=false;
+      this.addLog(`🏆 VICTOIRE: valeur nette ≥ ${fmt(top)}`);
+      haptic(40);
+    }
+
+    this.checkAchievements();
+  }
+
+  checkAchievements(){
+    const nw=this.netWorth();
+    if(nw>=100000) this.ach.NW_100K=true;
+    if(nw>=1000000) this.ach.NW_1M=true;
+    if(nw>=5000000) this.ach.NW_5M=true;
+    if(this.totalDebt()<=1) this.ach.DEBT_FREE=true;
+    if(this.portValue()>=100000) this.ach.PORT_100K=true;
+  }
+
+  // ====== loop ======
+  start(){
+    if(this.running) return;
+    this.running=true;
+    this.last=performance.now();
+    requestAnimationFrame((t)=>this.raf(t));
+    this.addLog("▶️ Play");
+    this.updateUI();
+    haptic(8);
+  }
+  pause(){
+    this.running=false;
+    this.addLog("⏸️ Pause");
+    this.updateUI();
+    haptic(6);
+  }
+  raf(ts){
+    if(!this.running) return;
+    const dt=ts-this.last;
+    this.last=ts;
+    this.acc += dt;
+
+    const step=this.tickMs/this.speed;
+    while(this.acc>=step){
+      this.stepTick();
+      this.acc -= step;
+    }
+    this.draw();
+    requestAnimationFrame((t)=>this.raf(t));
+  }
+
+  // ====== chart ======
+  uiInit(){
+    // canvas
+    this.canvas=byId("chart");
+    this.ctx=this.canvas.getContext("2d");
+    window.addEventListener("resize", ()=>{this.resizeCanvas(); this.draw();});
+    this.resizeCanvas();
+
+    // legend toggles
+    const leg=byId("legend");
+    leg.innerHTML=this.syms.map(s=>`<div class="leg ${this.visible[s]?"on":""}" data-sym="${s}">${s}</div>`).join("");
+    leg.querySelectorAll(".leg").forEach(el=>{
+      el.onclick=()=>{
+        const s=el.dataset.sym;
+        this.visible[s]=!this.visible[s];
+        el.classList.toggle("on",this.visible[s]);
+        this.draw();
+        haptic(6);
+      };
+    });
+
+    // fill trade syms
+    byId("tSym").innerHTML=this.syms.map(s=>`<option value="${s}">${s}</option>`).join("");
+
+    // buttons
+    byId("btnPlay").onclick=()=>this.start();
+    byId("btnPause").onclick=()=>this.pause();
+    byId("btn1x").onclick=()=>this.setSpeed(1);
+    byId("btn2x").onclick=()=>this.setSpeed(2);
+    byId("btn5x").onclick=()=>this.setSpeed(5);
+    byId("btn10x").onclick=()=>this.setSpeed(10);
+
+    byId("btnMonth").onclick=()=>{this.advanceMonth(); this.addLog("⏩ Mois +1"); this.updateUI();};
+    byId("btnEvent").onclick=()=>this.randomEvent();
+
+    byId("btnTrade").onclick=()=>openM("mTrade");
+    byId("btnProperty").onclick=()=>openM("mProperty");
+    byId("btnDebt").onclick=()=>openM("mDebt");
+    byId("btnGoals").onclick=()=>{this.loadGoalsUI(); openM("mGoals");};
+    byId("btnSettings").onclick=()=>{this.loadSettingsUI(); openM("mSettings");};
+    byId("btnHelp").onclick=()=>openM("mHelp");
+
+    byId("btnSave").onclick=()=>this.save();
+    byId("btnReset").onclick=()=>{localStorage.removeItem(LS_KEY); this.reset(true);};
+
+    // modals ok/x
+    byId("tOk").onclick=()=>{this.onTradeOk();};
+    byId("tX").onclick=()=>closeM("mTrade");
+    byId("pOk").onclick=()=>{this.onPropOk();};
+    byId("pX").onclick=()=>closeM("mProperty");
+    byId("dOk").onclick=()=>{this.onDebtOk();};
+    byId("dX").onclick=()=>closeM("mDebt");
+    byId("gOk").onclick=()=>{this.applyGoals();};
+    byId("gX").onclick=()=>closeM("mGoals");
+    byId("sOk").onclick=()=>{this.applySettings();};
+    byId("sX").onclick=()=>closeM("mSettings");
+    byId("hX").onclick=()=>closeM("mHelp");
+
+    // percent buttons trade: based on BUY headroom or SELL position value
+    document.querySelectorAll("#mTrade .pct").forEach(b=>{
+      b.onclick=()=>{
+        const p=+b.dataset.pct;
+        const side=byId("tSide").value;
+        const sym=byId("tSym").value;
+        const cash=this.cash;
+
+        const sellMax=this.pos[sym].units*this.mkt[sym].p;
+
+        // buy headroom approx: cash + max additional debt allowed by ltv
+        const assets=this.totalAssets();
+        const debt=this.totalDebt();
+        const maxDebt=this.params.ltvMax*assets;
+        const headroom=Math.max(0,maxDebt-debt);
+        const buyMax=cash+headroom;
+
+        const base=(side==="BUY")?buyMax:sellMax;
+        byId("tAmt").value=Math.floor(base*p);
+        haptic(4);
+      };
+    });
+
+    // percent buttons debt: based on cash
+    document.querySelectorAll("#mDebt .pct").forEach(b=>{
+      b.onclick=()=>{ byId("dAmt").value=Math.floor(this.cash*(+b.dataset.dpct)); haptic(4); };
+    });
+
+    // property percent buttons: set amount from cash (for downpayment/renov)
+    document.querySelectorAll("#mProperty .pct").forEach(b=>{
+      b.onclick=()=>{ byId("pAmt").value=Math.floor(this.cash*(+b.dataset.ppct)); haptic(4); };
+    });
+
+    // close on backdrop
+    ["mTrade","mProperty","mDebt","mGoals","mSettings","mHelp"].forEach(mid=>{
+      byId(mid).addEventListener("click",(e)=>{ if(e.target.id===mid) closeM(mid); });
+    });
+  }
+
+  resizeCanvas(){
+    const dpr=window.devicePixelRatio||1;
+    const rect=this.canvas.getBoundingClientRect();
+    this.canvas.width=rect.width*dpr;
+    this.canvas.height=rect.height*dpr;
+    this.ctx.setTransform(1,0,0,1,0,0);
+    this.ctx.scale(dpr,dpr);
+  }
+
+  draw(){
+    const ctx=this.ctx;
+    const w=this.canvas.width/(window.devicePixelRatio||1);
+    const h=this.canvas.height/(window.devicePixelRatio||1);
+    ctx.clearRect(0,0,w,h);
+
+    // find global min/max across visible
+    let mn=Infinity,mx=-Infinity;
+    for(const s of this.syms){
+      if(!this.visible[s]) continue;
+      const arr=this.hist[s];
+      for(const v of arr){ if(v<mn) mn=v; if(v>mx) mx=v; }
+    }
+    if(!isFinite(mn)||!isFinite(mx)||mx===mn){ mn=90; mx=110; }
+    const range=(mx-mn)||1;
+
+    // grid lines
+    ctx.strokeStyle="rgba(255,255,255,.08)";
+    ctx.lineWidth=1;
+    for(let i=1;i<=4;i++){
+      const y=i*(h/5);
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
+    }
+
+    // draw each visible series normalized
+    for(const s of this.syms){
+      if(!this.visible[s]) continue;
+      const arr=this.hist[s];
+      if(arr.length<2) continue;
+
+      ctx.beginPath();
+      ctx.strokeStyle=this.colors[s]||"#2ecc71";
+      ctx.lineWidth=2;
+      arr.forEach((v,i)=>{
+        const x=i/(arr.length-1)*w;
+        const y=h-(v-mn)/range*h;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+    }
+
+    // header label
+    ctx.fillStyle="rgba(255,255,255,.9)";
+    ctx.font="12px -apple-system, Segoe UI, sans-serif";
+    ctx.fillText(`M${this.month} • Mode ${this.mode} • LTV ${pct0(this.ltv())}`, 10, 18);
+  }
+
+  setSpeed(x){
+    this.speed=x;
+    this.addLog(`⏱️ Vitesse ${x}x`);
+    this.updateUI();
+    haptic(6);
+  }
+
+  onTradeOk(){
+    const sym=byId("tSym").value;
+    const side=byId("tSide").value;
+    const amt=+byId("tAmt").value;
+    this.trade(sym,side,amt);
+    byId("tAmt").value="";
+    closeM("mTrade");
+  }
+
+  onPropOk(){
+    const act=byId("pAct").value;
+    const pid=+byId("pId").value;
+    const amt=+byId("pAmt").value;
+    if(act==="BUY") this.property("BUY",0,amt);
+    if(act==="RENOV") this.property("RENOV",pid,amt);
+    if(act==="SELL") this.property("SELL",pid,1);
+    byId("pAmt").value="";
+    closeM("mProperty");
+  }
+
+  onDebtOk(){
+    const t=byId("dType").value;
+    const a=byId("dAct").value;
+    const amt=+byId("dAmt").value;
+    this.debtAction(t,a,amt);
+    byId("dAmt").value="";
+    closeM("mDebt");
+  }
+
+  loadGoalsUI(){
+    byId("g1").value=this.params.goals[0]||1000000;
+    byId("g2").value=this.params.goals[1]||5000000;
+    byId("g3").value=this.params.goals[2]||10000000;
+    byId("gLoseN").value=this.params.loseN||3;
+    byId("gHint").textContent=`Actuels: ${this.params.goals.map(fmt).join(" / ")} • Défaite: cash<0 pendant ${this.params.loseN} mois`;
+  }
+
+  applyGoals(){
+    const a=+byId("g1").value, b=+byId("g2").value, c=+byId("g3").value;
+    const n=+byId("gLoseN").value;
+    if(!isFinite(a)||a<=0||!isFinite(b)||b<=0||!isFinite(c)||c<=0){this.addLog("⛔ Seuils invalides"); return;}
+    if(!isFinite(n)||n<1||n>24){this.addLog("⛔ N mois invalide (1..24)"); return;}
+    this.params.goals=[a,b,c].sort((x,y)=>x-y);
+    this.params.loseN=Math.floor(n);
+    this.addLog("✅ Objectifs appliqués");
+    closeM("mGoals");
+    this.updateUI();
+    haptic(8);
+  }
+
+  loadSettingsUI(){
+    byId("sCash").value=this.params.cash0;
+    byId("sIncome").value=this.params.income;
+    byId("sSpend").value=this.params.spend;
+    byId("sLTV").value=this.params.ltvMax;
+    byId("sFee").value=this.params.fee;
+
+    byId("sRateLine").value=Math.round(this.params.rates.LINE*1000)/10;
+    byId("sRateLoan").value=Math.round(this.params.rates.LOAN*1000)/10;
+    byId("sRateCard").value=Math.round(this.params.rates.CARD*1000)/10;
+
+    const dv=this.params.driftVol;
+    byId("sTech").value=`TECH ${dv.TECH.mu} ${dv.TECH.vol}`;
+    byId("sSemi").value=`SEMI ${dv.SEMI.mu} ${dv.SEMI.vol}`;
+    byId("sIndex").value=`INDEX ${dv.INDEX.mu} ${dv.INDEX.vol}`;
+    byId("sBtc").value=`BTC ${dv.BTC.mu} ${dv.BTC.vol}`;
+    byId("sEth").value=`ETH ${dv.ETH.mu} ${dv.ETH.vol}`;
+    byId("sBonds").value=`BONDS ${dv.BONDS.mu} ${dv.BONDS.vol}`;
+  }
+
+  parseDV(str, sym){
+    // expects: "SYM mu vol"
+    const parts=(str||"").trim().split(/\s+/);
+    if(parts.length<3) return null;
+    const mu=parseFloat(parts[1]);
+    const vol=parseFloat(parts[2]);
+    if(!isFinite(mu)||!isFinite(vol)) return null;
+    return {mu,vol};
+  }
+
+  applySettings(){
+    const cash0=+byId("sCash").value;
+    const income=+byId("sIncome").value;
+    const spend=+byId("sSpend").value;
+    const ltvMax=+byId("sLTV").value;
+    const fee=+byId("sFee").value;
+
+    const rl=+byId("sRateLine").value;
+    const ro=+byId("sRateLoan").value;
+    const rc=+byId("sRateCard").value;
+
+    if(!isFinite(cash0)||cash0<0){this.addLog("⛔ Cash initial invalide"); return;}
+    if(!isFinite(income)||income<0){this.addLog("⛔ Revenu invalide"); return;}
+    if(!isFinite(spend)||spend<0){this.addLog("⛔ Dépenses invalides"); return;}
+    if(!isFinite(ltvMax)||ltvMax<=0.05||ltvMax>=0.95){this.addLog("⛔ LTV invalide (0.05..0.95)"); return;}
+    if(!isFinite(fee)||fee<0||fee>0.02){this.addLog("⛔ Fee invalide (0..0.02)"); return;}
+
+    const toRate=(x)=>clamp((x||0)/100,0,0.60);
+
+    // apply
+    this.params.cash0=cash0;
+    this.params.income=income;
+    this.params.spend=spend;
+    this.params.ltvMax=ltvMax;
+    this.params.fee=fee;
+
+    this.params.rates.LINE=toRate(rl);
+    this.params.rates.LOAN=toRate(ro);
+    this.params.rates.CARD=toRate(rc);
+
+    // drift/vol
+    const tech=this.parseDV(byId("sTech").value,"TECH");
+    const semi=this.parseDV(byId("sSemi").value,"SEMI");
+    const index=this.parseDV(byId("sIndex").value,"INDEX");
+    const btc=this.parseDV(byId("sBtc").value,"BTC");
+    const eth=this.parseDV(byId("sEth").value,"ETH");
+    const bonds=this.parseDV(byId("sBonds").value,"BONDS");
+    if(tech) this.params.driftVol.TECH=tech;
+    if(semi) this.params.driftVol.SEMI=semi;
+    if(index) this.params.driftVol.INDEX=index;
+    if(btc) this.params.driftVol.BTC=btc;
+    if(eth) this.params.driftVol.ETH=eth;
+    if(bonds) this.params.driftVol.BONDS=bonds;
+
+    // propagate to mkt
+    for(const s of this.syms){
+      this.mkt[s].mu=this.params.driftVol[s].mu;
+      this.mkt[s].vol=this.params.driftVol[s].vol;
+    }
+
+    this.addLog("✅ Paramètres appliqués");
+    closeM("mSettings");
+    this.updateUI();
+    haptic(10);
+  }
+
+  updateUI(){
+    byId("pillTime").textContent=`⏱️ ${this.speed}x`;
+    byId("pillMonth").textContent=`M${this.month}`;
+    byId("pillMode").textContent=`Mode: ${this.mode}`;
+
+    const r=this.risk();
+    byId("pillState").textContent = r.txt;
+
+    byId("kCash").textContent=fmt(this.cash);
+    byId("kPort").textContent=fmt(this.portValue());
+    byId("kRE").textContent=fmt(this.reValue());
+    byId("kDebt").textContent=fmt(this.totalDebt());
+    byId("kNW").textContent=fmt(this.netWorth());
+
+    // minis
+    byId("kFlow").textContent = `${fmt(this.monthlyNetFlow())}/mois net (approx)`;
+    const exp = this.totalAssets()>0 ? (this.portValue()/this.totalAssets()) : 0;
+    byId("kPortMini").textContent = `Exposition port.: ${pct0(exp)} • Fee ${pct0(this.params.fee)}`;
+    byId("kREmini").textContent = `${this.props.length} propriété(s)`;
+    byId("kDebtMini").textContent = `Intérêts ~${fmt(this.monthlyInterest())}/mois`;
+
+    const kRisk=byId("kRisk");
+    kRisk.textContent = `${r.txt} • LTV ${pct0(this.ltv())} / Limite ${pct0(this.params.ltvMax)} • cashNeg ${this.cashNegStreak}/${this.params.loseN}`;
+    kRisk.className="risk "+r.cls;
+
+    byId("lockHint").textContent = this.locked()
+      ? "BLOQUÉ: LTV au-dessus de la limite. Vends ou rembourse de la dette."
+      : "OK: achats et emprunts autorisés (dans la limite LTV).";
+
+    // positions
+    const posList=byId("posList");
+    const rows=[];
+    for(const s of this.syms){
+      const p=this.pos[s];
+      const price=this.mkt[s].p;
+      const val=p.units*price;
+      const pnl=(p.units>0 && p.avg>0) ? (price/p.avg-1) : 0;
+      const cls=pnl>=0?"pos":"neg";
+      rows.push(`
+        <div class="item">
+          <div class="l">
+            <div class="t">${s}</div>
+            <div class="s">Prix ${fmt(price)} • Units ${p.units.toFixed(4)} • Avg ${p.avg>0?fmt(p.avg):"—"}</div>
+          </div>
+          <div class="r">
+            <div class="n">${fmt(val)}</div>
+            <div class="s ${p.units>0?cls:""}">${p.units>0?("PnL "+Math.round(pnl*100)+"%"):"—"}</div>
+          </div>
+        </div>
+      `);
+    }
+    posList.innerHTML=rows.join("");
+
+    // properties
+    const propList=byId("propList");
+    if(this.props.length===0){
+      propList.innerHTML=`<div class="small">Aucune propriété.</div>`;
+    } else {
+      propList.innerHTML=this.props.map(p=>{
+        const net = p.rent*(1-p.vac) - p.upkeep - (p.loan*(p.rate/12));
+        return `
+          <div class="item">
+            <div class="l">
+              <div class="t">#${p.id} • Valeur ${fmt(p.value)}</div>
+              <div class="s">Loyer ${fmt(p.rent)}/mois • Vac ${pct0(p.vac)} • Upkeep ${fmt(p.upkeep)}/mois</div>
+            </div>
+            <div class="r">
+              <div class="n">${fmt(net)}/mois</div>
+              <div class="s">Prêt ${fmt(p.loan)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // modal hints
+    const sym=byId("tSym").value || "TECH";
+    const sellMax=this.pos[sym].units*this.mkt[sym].p;
+    const assets=this.totalAssets();
+    const debt=this.totalDebt();
+    const maxDebt=this.params.ltvMax*assets;
+    const headroom=Math.max(0,maxDebt-debt);
+    const buyMax=this.cash+headroom;
+    byId("tHint").textContent = `BUY max ~${fmt(buyMax)} (cash+headroom). SELL max ${fmt(sellMax)}.`;
+
+    byId("dHint").textContent = `Dette: LINE ${fmt(this.debt.LINE.bal)} • LOAN ${fmt(this.debt.LOAN.bal)} • CARD ${fmt(this.debt.CARD.bal)}.`;
+
+    byId("pHint").textContent = `BUY: mise=${fmt(1)}→ prix=mise×10. RENOV: valeur +2.5×montant. SELL: net=valeur×0.95.`;
+
+    // achievements badges
+    const achRow=byId("achRow");
+    const badges=[
+      ["FIRST_TRADE","Premier trade"],
+      ["FIRST_PROP","Première propriété"],
+      ["NW_100K","NW ≥ 100K"],
+      ["PORT_100K","Port ≥ 100K"],
+      ["DEBT_FREE","Zéro dette"],
+      ["NW_1M","NW ≥ 1M"],
+      ["NW_5M","NW ≥ 5M"]
+    ];
+    achRow.innerHTML=badges.map(([k,txt])=>`<div class="badge ${this.ach[k]?"on":""}">${txt}</div>`).join("");
+  }
+
+  addLog(msg){
+    this.log.unshift(`[M${this.month}] ${msg}`);
+    if(this.log.length>70) this.log.pop();
+    byId("log").innerHTML=this.log.map(e=>`<div>${e}</div>`).join("");
+  }
+
+  save(){
+    const data={
+      month:this.month,running:this.running,speed:this.speed,tickMs:this.tickMs,acc:this.acc,last:this.last,
+      params:this.params,cash:this.cash,debt:this.debt,mkt:this.mkt,pos:this.pos,props:this.props,nextPropId:this.nextPropId,
+      mode:this.mode,regime:this.regime,visible:this.visible,hist:this.hist,log:this.log,ach:this.ach,cashNegStreak:this.cashNegStreak
+    };
+    localStorage.setItem(LS_KEY, JSON.stringify(data));
+    this.addLog("💾 Sauvegardé");
+    haptic(10);
+  }
+
+  load(){
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    try{
+      const d=JSON.parse(raw);
+      this.month=d.month||1;
+      this.running=!!d.running;
+      this.speed=d.speed||1;
+      this.tickMs=d.tickMs||180;
+      this.acc=d.acc||0;
+      this.last=d.last||0;
+
+      this.params=d.params||this.params;
+      this.cash=(d.cash!==undefined)?d.cash:this.cash;
+      this.debt=d.debt||this.debt;
+      this.mkt=d.mkt||this.mkt;
+      this.pos=d.pos||this.pos;
+      this.props=d.props||[];
+      this.nextPropId=d.nextPropId||1;
+
+      this.mode=d.mode||"Normal";
+      this.regime=d.regime||{drift:1,vol:1};
+
+      this.visible=d.visible||this.visible;
+      this.hist=d.hist||this.hist;
+
+      this.log=d.log||this.log;
+      this.ach=d.ach||this.ach;
+      this.cashNegStreak=d.cashNegStreak||0;
+
+      // rebuild legend selection
+      const leg=byId("legend");
+      leg.querySelectorAll(".leg").forEach(el=>{
+        const s=el.dataset.sym;
+        el.classList.toggle("on", !!this.visible[s]);
+      });
+
+      this.addLog("📦 Save chargé");
+      this.updateUI();
+      this.draw();
+      if(this.running) this.start();
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
+}
+
+let game;
+
+window.onload=()=>{
+  game=new Game();
+
+  const ok=game.load();
+  if(!ok){
+    game.addLog("💡 Va dans ⚙️ Paramètres pour calibrer le sandbox.");
+  }
+
+  // Init default goals UI text
+  // (no auto open)
+};
+</script>
+</body>
+</html>
